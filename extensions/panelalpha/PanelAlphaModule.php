@@ -282,11 +282,7 @@ final class PanelAlphaModule implements ProvisioningModule, ListsItsPlans, Signs
         });
     }
 
-    /**
-     * Disk in use and the month's bandwidth, for Keel's usage readings.
-     *
-     * @return array<string,float>
-     */
+    /** Disk in use and the month's bandwidth, for Keel's usage readings. */
     public function usage(ProvisionRequest $request): array
     {
         $serviceId = (int) ($request->options['service_id'] ?? 0);
@@ -312,12 +308,7 @@ final class PanelAlphaModule implements ProvisioningModule, ListsItsPlans, Signs
         return $usage;
     }
 
-    /**
-     * The PanelAlpha user to own the service: the one this customer's other services on this server use, or one
-     * whose email the customer has proved is theirs. Null with no refusal means a new user is to be made.
-     *
-     * @return array{0: ?array, 1: ?ProvisionResult}
-     */
+    /** The PanelAlpha user to own the service and any refusal; a null user with no refusal means make a new one. */
     private function ownerFor(PanelAlphaApi $api, string $email, int $clientId, int $serviceId): array
     {
         $linked = $this->linkedUserId($clientId, $serviceId);
@@ -346,14 +337,26 @@ final class PanelAlphaModule implements ProvisioningModule, ListsItsPlans, Signs
             return [null, null];
         }
 
-        if ($this->verifiedOwnerEmail($clientId, (string) ($user['email'] ?? $email))) {
-            return [$user, null];
+        $id = (int) $user['id'];
+
+        if (! $this->verifiedOwnerEmail($clientId, (string) ($user['email'] ?? $email))) {
+            return [null, ProvisionResult::refused('PanelAlpha user ' . $id . ' already has this email and is not linked to this customer. Verify the customer\'s email address in Keel, then provision again.')];
         }
 
-        return [null, ProvisionResult::refused('PanelAlpha user ' . (int) $user['id'] . ' already has this email and is not linked to this customer. Verify the customer\'s email address in Keel, then provision again.')];
+        $services = $api->get('users/' . $id . '/services');
+
+        if (! PanelAlphaApi::ok($services)) {
+            return [null, $this->failed($services, 'PanelAlpha did not list the services of user ' . $id)];
+        }
+
+        if (PanelAlphaApi::data($services) !== []) {
+            return [null, ProvisionResult::refused('PanelAlpha user ' . $id . ' has this email and already has services that no service in Keel records. Check them in PanelAlpha before provisioning again.')];
+        }
+
+        return [$user, null];
     }
 
-    /** The one PanelAlpha user this customer's other services on this server are linked to, or null when there is none or more than one. */
+    /** The one PanelAlpha user this customer's other services on this server use, or null. */
     private function linkedUserId(int $clientId, int $serviceId): ?int
     {
         if ($clientId <= 0) {
@@ -385,11 +388,7 @@ final class PanelAlphaModule implements ProvisioningModule, ListsItsPlans, Signs
             ->exists();
     }
 
-    /**
-     * The number of sites the customer chose, or null for the plan's own.
-     *
-     * @return array{0: ?int, 1: ?string}
-     */
+    /** The number of sites the customer chose, or null for the plan's own, and any refusal. */
     private function instanceLimit(ProvisionRequest $request): array
     {
         $chosen = $request->options['websites'] ?? null;
