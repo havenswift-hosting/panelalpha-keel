@@ -38,10 +38,11 @@ self-signed certificate needs a trusted one first.
 ## What it does
 
 - **Create.** Finds the PanelAlpha user for the customer, or makes one, then
-  creates a service on the product's plan. A new user gets the service password
-  Keel generated, so the welcome email gives the customer their PanelAlpha
-  email and password. Keel records the PanelAlpha user and service on the
-  service. Creating a service that already has one changes nothing.
+  creates a service on the product's plan. A new user is given the service
+  password Keel generated. Keel records the PanelAlpha user and service on the
+  service, with the user's email as its username, which the welcome email
+  shows. Keel never emails a password, so customers sign in with Keel's control
+  panel button. Creating a service that already has one changes nothing.
 - **Which user.** The user the customer's other PanelAlpha services on the same
   server already use. Otherwise a new user, unless PanelAlpha already has a
   user with the customer's email: that user is used only when the customer's
@@ -63,8 +64,8 @@ self-signed certificate needs a trusted one first.
 - **Usage.** Keel's usage readings take the service's disk use and the month's
   bandwidth from PanelAlpha, for allowance warnings and overage billing.
 - **Passwords.** The password Keel generates for a new user uses only the
-  symbols PanelAlpha's own module uses. Users change their password in
-  PanelAlpha; Keel's change of password is not offered.
+  symbols PanelAlpha's own module uses. Keel's change of password is not
+  offered; users change their password in PanelAlpha.
 
 ## Changes from the WHMCS module
 
@@ -80,8 +81,9 @@ Changed:
 - The plan is chosen on the product from the panel's list, not from the WHMCS
   product settings screen.
 - The number of sites comes from Keel's `websites` option.
-- The welcome email is Keel's own, with the service password Keel generated.
-  The sign-in address in it is set on the server.
+- The welcome email is Keel's own. It gives the user's email and the sign-in
+  address set on the server, and no password; the WHMCS module emailed a new
+  user their password.
 - Customers and staff sign in with Keel's control panel button, which uses
   PanelAlpha's user sign-in link.
 - Disk use and bandwidth go to Keel's usage readings.
