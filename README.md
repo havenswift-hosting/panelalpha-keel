@@ -5,6 +5,9 @@ Keel. A Keel port of PanelAlpha's own WHMCS module
 ([panelalpha/panelalpha-for-whmcs](https://github.com/panelalpha/panelalpha-for-whmcs),
 release 1.7.1), under the same Apache 2.0 licence.
 
+**Status: not yet tested against a live PanelAlpha Multi Server panel.** Every API
+call is checked only against what PanelAlpha's WHMCS module sends and expects back.
+
 `extensions/panelalpha` is a provisioning module. For each service it creates
 a PanelAlpha service on the plan the product names, owned by a PanelAlpha user
 for the customer, and suspends, unsuspends, deletes and re-plans it. Customers
