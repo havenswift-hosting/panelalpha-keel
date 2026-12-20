@@ -1,0 +1,14 @@
+PanelAlpha for Keel
+Copyright 2026 Havenswift Hosting Ltd
+
+This product is a port of PanelAlpha for WHMCS, release 1.7.1
+(https://github.com/panelalpha/panelalpha-for-whmcs), developed by PanelAlpha
+(https://www.panelalpha.com) and licensed under the Apache License, Version 2.0.
+
+Changes from the original: the WHMCS server module was rewritten as a Keel
+provisioning extension. No file of the original is included unchanged. The
+calls it makes to the PanelAlpha admin API, and the order it makes them in,
+follow the original. What was added, left out and changed is listed under
+"Changes from the WHMCS module" in README.md.
+
+Licensed under the Apache License, Version 2.0. See LICENSE.
