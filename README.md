@@ -1,7 +1,7 @@
 # PanelAlpha for Keel
 
 Sell WordPress hosting on a [PanelAlpha](https://www.panelalpha.com) panel from
-Keel. A Keel port of PanelAlpha's own WHMCS module
+[Keel](https://keellayer.com). A Keel port of PanelAlpha's own WHMCS module
 ([panelalpha/panelalpha-for-whmcs](https://github.com/panelalpha/panelalpha-for-whmcs),
 release 1.7.1), under the same Apache 2.0 licence.
 
