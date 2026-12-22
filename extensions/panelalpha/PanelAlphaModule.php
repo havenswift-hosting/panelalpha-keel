@@ -317,7 +317,7 @@ final class PanelAlphaModule implements ProvisioningModule, ListsItsPlans, Signs
             $answer = $api->get('users/' . $linked);
             $user   = PanelAlphaApi::data($answer);
 
-            if (PanelAlphaApi::ok($answer) && is_array($user) && self::positive($user['id'] ?? null) !== null) {
+            if (PanelAlphaApi::ok($answer) && is_array($user) && self::positive($user['id'] ?? null) !== null && ($user['deleted_at'] ?? null) === null) {
                 return [$user, null];
             }
 
@@ -356,7 +356,7 @@ final class PanelAlphaModule implements ProvisioningModule, ListsItsPlans, Signs
         return [$user, null];
     }
 
-    /** The one PanelAlpha user this customer's other services on this server use, or null. */
+    /** The one PanelAlpha user this customer's other services on this server use, terminated ones aside, or null. */
     private function linkedUserId(int $clientId, int $serviceId): ?int
     {
         if ($clientId <= 0) {
@@ -366,7 +366,7 @@ final class PanelAlphaModule implements ProvisioningModule, ListsItsPlans, Signs
         $ids = [];
 
         foreach (DB::table('services')->where('client_id', $clientId)->where('server_id', $this->server->id)
-            ->where('id', '!=', $serviceId)->whereNotNull('remote_id')->pluck('remote_id') as $remote) {
+            ->where('id', '!=', $serviceId)->where('status', '!=', 'terminated')->whereNotNull('remote_id')->pluck('remote_id') as $remote) {
             $id = self::positive((json_decode((string) $remote, true) ?: [])['user_id'] ?? null);
 
             if ($id !== null) {

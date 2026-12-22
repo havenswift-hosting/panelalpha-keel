@@ -238,6 +238,26 @@ final class ModuleTest extends PanelAlphaCase
         self::assertTrue($result->data[ProvisionResult::PASSWORD_NOT_SET]);
     }
 
+    public function test_the_user_of_a_terminated_service_is_not_a_link(): void
+    {
+        DB::table('services')->where('id', $this->service(['service_id' => 30, 'user_id' => 9]))->update(['status' => 'terminated']);
+
+        self::assertTrue($this->module()->create($this->request())->successful);
+        self::assertSame(['GET users/email', 'POST users', 'POST users/9/services'], $this->sentPaths());
+    }
+
+    public function test_an_archived_user_is_not_reused(): void
+    {
+        $this->service(['service_id' => 30, 'user_id' => 9]);
+        $this->answer('GET users/9', ['data' => ['id' => 9, 'email' => 'ada@example.test', 'deleted_at' => now()->toIso8601String()]]);
+
+        $result = $this->module()->create($this->request());
+
+        self::assertTrue($result->successful, $result->message);
+        self::assertSame(['GET users/9', 'GET users/email', 'POST users', 'POST users/9/services'], $this->sentPaths());
+        self::assertArrayNotHasKey(ProvisionResult::PASSWORD_NOT_SET, $result->data);
+    }
+
     public function test_a_user_on_another_server_is_not_a_link(): void
     {
         $other = (int) DB::table('servers')->insertGetId([
