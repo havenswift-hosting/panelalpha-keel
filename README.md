@@ -5,8 +5,9 @@ Sell WordPress hosting on a [PanelAlpha](https://www.panelalpha.com) panel from
 ([panelalpha/panelalpha-for-whmcs](https://github.com/panelalpha/panelalpha-for-whmcs),
 release 1.7.1), under the same Apache 2.0 licence.
 
-**Status: not yet tested against a live PanelAlpha Multi Server panel.** Every API
-call is checked only against what PanelAlpha's WHMCS module sends and expects back.
+**Status: tested against a PanelAlpha Multi Server panel:** connection test, plan
+list, create, number of sites, suspend, unsuspend, change of plan, sign-in link,
+usage and terminate.
 
 `extensions/panelalpha` is a provisioning module. For each service it creates
 a PanelAlpha service on the plan the product names, owned by a PanelAlpha user
@@ -110,7 +111,7 @@ Left out, because Keel has no place for them in a provisioning module:
 ## Tests
 
 The tests run inside a Keel source tree with its Composer packages installed,
-against faked PanelAlpha answers in the shapes the WHMCS module reads:
+against faked PanelAlpha answers in the shapes a Multi Server panel sends:
 
 ```sh
 sh tests/run-in-keel.sh /path/to/keel
