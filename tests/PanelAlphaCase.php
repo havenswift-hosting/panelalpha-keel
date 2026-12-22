@@ -157,21 +157,28 @@ abstract class PanelAlphaCase extends TestCase
 
     private function fakePanel(): void
     {
-        $this->answer('GET instances', ['data' => []]);
-        $this->answer('GET plans', ['data' => [['id' => 7, 'name' => 'Starter'], ['id' => 8, 'name' => 'Business']], 'meta' => ['last_page' => 1]]);
+        $page    = static fn (array $data, int $perPage = 10): array => ['data' => $data, 'meta' => ['current_page' => 1, 'last_page' => 1, 'per_page' => $perPage, 'total' => count($data)]];
+        $user    = ['id' => 9, 'name' => 'Ada Keen', 'first_name' => 'Ada', 'last_name' => 'Keen', 'email' => 'ada@example.test', 'company_name' => 'Keen Sites', 'services_count' => 0, 'deletable' => true];
+        $service = static fn (string $status, int $plan = 7, int $limit = 1): array => ['data' => [
+            'id' => 41, 'user_id' => 9, 'user_email' => 'ada@example.test', 'plan_id' => $plan, 'instances_count' => 0,
+            'instances_limit' => $limit, 'server_id' => 1, 'name' => 'calm-river', 'status' => $status, 'deletable' => true,
+        ]];
+
+        $this->answer('GET instances', $page([['id' => 1, 'name' => 'Demo', 'domain' => 'demo.example.test', 'type' => 'wordpress', 'status' => 'active', 'user_id' => 1]]));
+        $this->answer('GET plans', $page([['id' => 7, 'name' => 'Starter', 'instance_limit' => 1], ['id' => 8, 'name' => 'Business', 'instance_limit' => 3]], 100));
         $this->answer('GET users/email', ['data' => null]);
-        $this->answer('POST users', ['data' => ['id' => 9, 'email' => 'ada@example.test']]);
-        $this->answer('GET users/9', ['data' => ['id' => 9, 'email' => 'ada@example.test']]);
-        $this->answer('GET users/9/services', ['data' => []]);
-        $this->answer('POST users/9/services', ['data' => ['id' => 41, 'user_id' => 9, 'plan_id' => 7, 'status' => 'active']]);
-        $this->answer('GET services/41', ['data' => ['id' => 41, 'status' => 'active']]);
-        $this->answer('PUT users/9/services/41/suspend', ['data' => []]);
-        $this->answer('PUT users/9/services/41/unsuspend', ['data' => []]);
-        $this->answer('PUT users/9/services/41/change-plan', ['data' => []]);
-        $this->answer('GET services/41/stats', ['data' => ['active_instances' => 2, 'remote_backups_size' => 1.5, 'disk_usage' => 2.5, 'visitors' => 120, 'bandwidth' => 300]]);
-        $this->answer('DELETE services/41', ['data' => []]);
-        $this->answer('DELETE users/9', ['data' => []]);
-        $this->answer('POST users/9/sso-token', ['data' => ['url' => 'https://panel.example.test/', 'token' => 'abc123']]);
+        $this->answer('POST users', ['data' => $user], 201);
+        $this->answer('GET users/9', ['data' => $user]);
+        $this->answer('GET users/9/services', $page([]));
+        $this->answer('POST users/9/services', ['data' => ['id' => 41, 'plan_id' => 7, 'plan_name' => 'Starter', 'status' => 'active']], 201);
+        $this->answer('GET services/41', $service('active'));
+        $this->answer('PUT users/9/services/41/suspend', $service('suspended'));
+        $this->answer('PUT users/9/services/41/unsuspend', $service('active'));
+        $this->answer('PUT users/9/services/41/change-plan', $service('active', 8, 3));
+        $this->answer('GET services/41/stats', ['data' => ['active_instances' => 2, 'remote_backups_size' => 1.5, 'disk_usage' => 2.5, 'bandwidth' => 300, 'visitors' => 120]]);
+        $this->answer('DELETE services/41', ['success' => true]);
+        $this->answer('DELETE users/9', ['success' => true]);
+        $this->answer('POST users/9/sso-token', ['data' => ['token' => 'abc123', 'url' => 'https://panel.example.test']]);
 
         Http::fake([
             'pa.example.test:8443/*' => function (Request $request) {
